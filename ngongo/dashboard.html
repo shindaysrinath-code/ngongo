@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NGO Dashboard</title>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+}
+
+/* Navbar */
+.navbar {
+    height: 60px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    font-weight: bold;
+    color: #1e3c72;
+}
+
+.logo i {
+    margin-right: 10px;
+    font-size: 22px;
+}
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    width: 220px;
+    height: calc(100% - 60px);
+    background: linear-gradient(#1e3c72, #2a5298);
+    color: white;
+    overflow-y: auto;
+}
+
+.sidebar a {
+    display: block;
+    padding: 15px;
+    color: white;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.sidebar a:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.sidebar i {
+    margin-right: 10px;
+}
+
+/* Main Content */
+.main {
+    margin-left: 220px;
+    padding: 20px;
+}
+
+/* Cards */
+.cards {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.card {
+    flex: 1;
+    min-width: 180px;
+    padding: 20px;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
+}
+
+.blue { background: #2a5298; }
+.red { background: #e74c3c; }
+.green { background: #16a085; }
+.orange { background: #f39c12; }
+
+/* Sections */
+.section {
+    background: white;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+
+/* Button */
+.btn {
+    padding: 10px 15px;
+    border: none;
+    background: #2a5298;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* Scrollbar */
+.sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+.sidebar::-webkit-scrollbar-thumb {
+    background: #888;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+    <div class="logo">
+        <i class="fa fa-paw"></i> NGO Dashboard
+    </div>
+    <div>
+        <i class="fa fa-bell"></i>
+        <i class="fa fa-user"></i>
+    </div>
+</div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <a href="#"><i class="fa fa-home"></i> Dashboard</a>
+    <a href="#"><i class="fa fa-file"></i> Rescue Reports</a>
+    <a href="#"><i class="fa fa-house"></i> Shelter</a>
+    <a href="#"><i class="fa fa-heartbeat"></i> Medical Care</a>
+    <a href="#"><i class="fa fa-user-plus"></i> Add Rescue Member</a>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+
+    <!-- Cards -->
+    <div class="cards">
+        <div class="card blue">Total Rescues<br>120</div>
+        <div class="card red">Active Cases<br>18</div>
+        <div class="card green">Animals Safe<br>75</div>
+        <div class="card orange">Members<br>10</div>
+    </div>
+
+    <!-- Graph -->
+    <div class="section">
+        <h3>Rescue Activity</h3>
+        <canvas id="chart" height="100"></canvas>
+    </div>
+
+    <!-- Rescue Reports -->
+    <div class="section">
+        <h3>Recent Rescue Reports</h3>
+        <p>🐾 Injured dog rescued</p>
+        <p>🐾 Cat stuck on tree saved</p>
+        <p>🐾 Bird treated and released</p>
+    </div>
+
+    <!-- Shelter -->
+    <div class="section">
+        <h3>Shelter Status</h3>
+        <p>Capacity: 80</p>
+        <p>Occupied: 60</p>
+        <button class="btn">View Shelter</button>
+    </div>
+
+    <!-- Medical Care -->
+    <div class="section">
+        <h3>Medical Care</h3>
+        <p>Under Treatment: 12</p>
+        <p>Recovered: 30</p>
+        <button class="btn">View Details</button>
+    </div>
+
+    <!-- Add Member -->
+    <div class="section">
+        <h3>Add Rescue Member</h3>
+        <input type="text" placeholder="Enter Name" style="padding:8px;">
+        <button class="btn">Add</button>
+    </div>
+
+</div>
+
+<script>
+const ctx = document.getElementById('chart');
+
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        datasets: [{
+            label: 'Rescues',
+            data: [5, 10, 8, 12, 20, 15],
+            borderColor: '#2a5298',
+            fill: true
+        }]
+    }
+});
+</script>
+
+</body>
+</html>

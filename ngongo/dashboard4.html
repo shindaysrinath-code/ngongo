@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NGO Dashboard - Paws Rescue</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Segoe UI",sans-serif;
+}
+
+body{
+  background:linear-gradient(135deg,#1e4fa1,#4b7bec);
+  min-height:100vh;
+  font-size:15px;
+}
+
+/* Sidebar */
+.sidebar{
+  width:260px;
+  background:#1e4fa1;
+  color:white;
+  position:fixed;
+  left:-260px;
+  top:0;
+  height:100%;
+  padding:25px;
+  transition:.3s;
+  z-index:1000;
+  overflow-y:auto;
+}
+
+.sidebar.active{
+  left:0;
+}
+
+.sidebar h2{
+  font-size:22px;
+  margin-bottom:25px;
+}
+
+.sidebar a{
+  display:flex;
+  gap:12px;
+  padding:14px;
+  margin:10px 0;
+  border-radius:10px;
+  font-size:16px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.sidebar a:hover{
+  background:rgba(255,255,255,0.15);
+}
+
+.sidebar a.active{
+  background:rgba(255,255,255,0.25);
+}
+
+/* Overlay */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.3);
+  opacity:0;
+  visibility:hidden;
+  transition:.3s;
+  z-index:999;
+}
+
+.overlay.active{
+  opacity:1;
+  visibility:visible;
+}
+
+/* Main */
+.main{
+  padding:20px;
+  margin-left:0;
+  transition:margin-left 0.35s ease;
+}
+
+.main.shift{
+  margin-left:260px;
+}
+
+/* Header */
+.header{
+  background:white;
+  padding:16px 20px;
+  border-radius:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.menu{
+  font-size:32px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.menu:hover{
+  color:#1e4fa1;
+}
+
+.title{
+  font-weight:600;
+  color:#1e4fa1;
+  font-size:18px;
+}
+
+/* Cards */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:18px;
+  margin-bottom:20px;
+}
+
+.card{
+  padding:18px;
+  border-radius:12px;
+  color:white;
+  box-shadow:0 4px 12px rgba(0,0,0,0.15);
+  transition:.3s;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+}
+
+.card h1{
+  font-size:28px;
+  margin-top:8px;
+  font-weight:700;
+}
+
+.blue{background:#2c6ed5;}
+.red{background:#e74c3c;}
+.green{background:#16a085;}
+.orange{background:#e67e22;}
+
+/* Layout */
+.grid{
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:18px;
+}
+
+/* Box */
+.box{
+  background:white;
+  border-radius:12px;
+  padding:18px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.box h3{
+  font-size:17px;
+  margin-bottom:15px;
+  color:#1e4fa1;
+  font-weight:600;
+}
+
+.box p{
+  margin:10px 0;
+  color:#333;
+  padding:8px;
+  border-left:3px solid #2c6ed5;
+  padding-left:12px;
+}
+
+/* Graph */
+.chart-box{
+  height:260px;
+}
+
+.chart-box canvas{
+  height:100% !important;
+}
+
+/* Side */
+.side{
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+
+/* Stats List */
+.stat-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 0;
+  border-bottom:1px solid #eee;
+}
+
+.stat-item:last-child{
+  border-bottom:none;
+}
+
+.stat-label{
+  color:#666;
+  font-weight:500;
+}
+
+.stat-value{
+  color:#1e4fa1;
+  font-weight:700;
+  font-size:16px;
+}
+
+/* Content Sections */
+.content-section{
+  display:none;
+}
+
+.content-section.active{
+  display:block;
+}
+
+/* Responsive */
+@media(max-width:900px){
+  .grid{grid-template-columns:1fr;}
+  .main.shift{margin-left:0;}
+  .cards{grid-template-columns:1fr 1fr;}
+}
+
+@media(max-width:600px){
+  .cards{grid-template-columns:1fr;}
+  .header{flex-direction:column;gap:10px;text-align:center;}
+  .title{font-size:16px;}
+}
+
+/* Scrollbar styling */
+.sidebar::-webkit-scrollbar{
+  width:6px;
+}
+
+.sidebar::-webkit-scrollbar-track{
+  background:rgba(255,255,255,0.1);
+}
+
+.sidebar::-webkit-scrollbar-thumb{
+  background:rgba(255,255,255,0.3);
+  border-radius:3px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover{
+  background:rgba(255,255,255,0.5);
+}
+</style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <h2>🐾 PAWS NGO</h2>
+  <a class="sidebar-link active" data-section="dashboard">🏠 Dashboard</a>
+  <a class="sidebar-link" data-section="rescue">📋 Rescue Reports</a>
+  <a class="sidebar-link" data-section="shelter">🏠 Shelter</a>
+  <a class="sidebar-link" data-section="medical">💊 Medical Care</a>
+  <a class="sidebar-link" data-section="member">➕ Add Rescue Member</a>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- Main -->
+<div class="main">
+
+<!-- Header -->
+<div class="header">
+  <div>
+    <span class="menu" id="menu">☰</span>
+    <span class="title">🐾 PAWS NGO | Dashboard</span>
+  </div>
+  <div style="font-size:20px;">🔔 👤</div>
+</div>
+
+<!-- DASHBOARD SECTION -->
+<div class="content-section active" id="dashboard">
+
+<!-- Cards -->
+<div class="cards">
+  <div class="card blue">📋 Rescue Reports <h1>45</h1></div>
+  <div class="card red">🏥 Active Cases <h1>12</h1></div>
+  <div class="card green">🏠 Animals in Shelter <h1>38</h1></div>
+  <div class="card orange">🐾 Available for Adoption <h1>15</h1></div>
+  <div class="card blue">👥 Team Members <h1>8</h1></div>
+</div>
+
+<!-- Content -->
+<div class="grid">
+
+  <!-- Left -->
+  <div>
+
+    <div class="box">
+      <h3>📊 Recent Activities</h3>
+      <p>🚨 Emergency rescue sent <span style="float:right;">5 mins ago</span></p>
+      <p>🏥 Animal admitted to shelter <span style="float:right;">15 mins ago</span></p>
+      <p>💉 Medical treatment completed <span style="float:right;">30 mins ago</span></p>
+      <p>👤 New member added to team <span style="float:right;">1 hour ago</span></p>
+    </div>
+
+    <div class="box chart-box" style="margin-top:15px;height:350px;">
+      <h3>📈 Weekly Rescues</h3>
+      <canvas id="rescueChart"></canvas>
+    </div>
+
+  </div>
+
+  <!-- Right -->
+  <div class="side">
+
+    <div class="box">
+      <h3>🐾 Animals Status</h3>
+      <div class="stat-item">
+        <span class="stat-label">🟢 Healthy</span>
+        <span class="stat-value">22</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">🟡 Under Treatment</span>
+        <span class="stat-value">12</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">🔴 Critical Care</span>
+        <span class="stat-value">4</span>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>⚡ Urgent Tasks</h3>
+      <p>✓ Schedule vet checkup</p>
+      <p>✓ Food delivery scheduled</p>
+      <p>✓ Volunteer shift assigned</p>
+    </div>
+
+  </div>
+
+</div>
+
+</div>
+
+<!-- RESCUE REPORTS SECTION -->
+<div class="content-section" id="rescue">
+
+<div class="cards">
+  <div class="card blue">📋 Total Reports <h1>45</h1></div>
+  <div class="card green">✅ Resolved <h1>33</h1></div>
+  <div class="card red">⏳ Pending <h1>12</h1></div>
+</div>
+
+<div class="grid">
+  <div>
+    <div class="box">
+      <h3>📋 Recent Rescue Reports</h3>
+      <p>🐱 Injured cat in downtown <span style="float:right;color:#e74c3c;font-weight:600;">URGENT</span></p>
+      <p>🐶 Lost dog area: Park Street <span style="float:right;color:#f39c12;font-weight:600;">MEDIUM</span></p>
+      <p>🐦 Bird collision with window <span style="float:right;color:#27ae60;font-weight:600;">LOW</span></p>
+      <p>🐰 Rabbit found in bushes <span style="float:right;color:#27ae60;font-weight:600;">LOW</span></p>
+      <p>🦴 Abandoned dog - needs help <span style="float:right;color:#e74c3c;font-weight:600;">URGENT</span></p>
+    </div>
+
+    <div class="box chart-box" style="margin-top:15px;">
+      <h3>📊 Reports by Priority</h3>
+      <canvas id="priorityChart"></canvas>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="box">
+      <h3>🔴 Urgent Cases</h3>
+      <p>🚨 Downtown cat - Severe injuries</p>
+      <p>🚨 Street dog - Malnourished</p>
+    </div>
+
+    <div class="box">
+      <h3>📅 Today's Schedule</h3>
+      <p>✓ 9:00 AM - Rescue mission 1</p>
+      <p>✓ 11:30 AM - Vet appointment</p>
+      <p>✓ 3:00 PM - Follow-up visit</p>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- SHELTER SECTION -->
+<div class="content-section" id="shelter">
+
+<div class="cards">
+  <div class="card blue">🏠 Total Capacity <h1>60</h1></div>
+  <div class="card green">🐾 Current Animals <h1>38</h1></div>
+  <div class="card orange">📦 Available Space <h1>22</h1></div>
+</div>
+
+<div class="grid">
+  <div>
+    <div class="box">
+      <h3>🏠 Shelter Information</h3>
+      <p>📍 Location: Downtown Rescue Center</p>
+      <p>👥 Staff: 8 members</p>
+      <p>⏰ Hours: 9:00 AM - 6:00 PM</p>
+      <p>📞 Contact: +1-234-567-8900</p>
+      <p>💧 Water: Provided daily</p>
+      <p>🍖 Food: Nutritious meals supplied</p>
+    </div>
+
+    <div class="box chart-box" style="margin-top:15px;">
+      <h3>📊 Animal Distribution</h3>
+      <canvas id="shelterChart"></canvas>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="box">
+      <h3>🐾 Animals by Type</h3>
+      <div class="stat-item">
+        <span class="stat-label">🐶 Dogs</span>
+        <span class="stat-value">18</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">🐱 Cats</span>
+        <span class="stat-value">12</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">🐰 Rabbits</span>
+        <span class="stat-value">5</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">🐦 Birds</span>
+        <span class="stat-value">3</span>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>✅ Facilities Available</h3>
+      <p>✓ Medical clinic</p>
+      <p>✓ Quarantine room</p>
+      <p>✓ Isolation cages</p>
+      <p>✓ Indoor kennels</p>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- MEDICAL CARE SECTION -->
+<div class="content-section" id="medical">
+
+<div class="cards">
+  <div class="card blue">👨‍⚕️ Total Treated <h1>89</h1></div>
+  <div class="card green">✅ Recovered <h1>65</h1></div>
+  <div class="card red">🏥 In Treatment <h1>12</h1></div>
+  <div class="card orange">⚠️ Critical <h1>4</h1></div>
+</div>
+
+<div class="grid">
+  <div>
+    <div class="box">
+      <h3>💊 Medical Records</h3>
+      <p>🐱 Cat - Fractured leg - Recovery: 60% <span style="float:right;">5 days</span></p>
+      <p>🐕 Dog - Surgery done - Recovery: 75% <span style="float:right;">3 days</span></p>
+      <p>🐰 Rabbit - Infection treatment - Recovery: 40% <span style="float:right;">7 days</span></p>
+      <p>🐦 Bird - Wing injury - Recovery: 50% <span style="float:right;">4 days</span></p>
+    </div>
+
+    <div class="box chart-box" style="margin-top:15px;">
+      <h3>📊 Treatment Progress</h3>
+      <canvas id="medicalChart"></canvas>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="box">
+      <h3>🏥 Available Doctors</h3>
+      <p>👨‍⚕️ Dr. Smith - Available</p>
+      <p>👩‍⚕️ Dr. Johnson - Available</p>
+      <p>👨‍⚕️ Dr. Williams - Busy</p>
+    </div>
+
+    <div class="box">
+      <h3>💉 Medical Schedule</h3>
+      <p>✓ 10:00 AM - Dr. Smith</p>
+      <p>✓ 12:00 PM - Dr. Johnson</p>
+      <p>✓ 2:00 PM - Follow-ups</p>
+      <p>✓ 4:00 PM - Emergency checks</p>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ADD RESCUE MEMBER SECTION -->
+<div class="content-section" id="member">
+
+<div class="cards">
+  <div class="card blue">👥 Total Members <h1>8</h1></div>
+  <div class="card green">✅ Active <h1>7</h1></div>
+  <div class="card orange">🎯 Volunteers <h1>12</h1></div>
+</div>
+
+<div class="grid">
+  <div>
+    <div class="box">
+      <h3>➕ Add New Rescue Member</h3>
+      <form id="memberForm">
+        <div style="margin-bottom:10px;">
+          <label style="display:block;margin-bottom:5px;color:#1e4fa1;font-weight:600;">Full Name</label>
+          <input type="text" placeholder="Enter full name" required style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:14px;">
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="display:block;margin-bottom:5px;color:#1e4fa1;font-weight:600;">Email</label>
+          <input type="email" placeholder="Enter email" required style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:14px;">
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="display:block;margin-bottom:5px;color:#1e4fa1;font-weight:600;">Phone</label>
+          <input type="tel" placeholder="Enter phone number" required style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:14px;">
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="display:block;margin-bottom:5px;color:#1e4fa1;font-weight:600;">Position</label>
+          <select required style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:14px;">
+            <option>Select Position</option>
+            <option>Rescue Officer</option>
+            <option>Veterinarian</option>
+            <option>Shelter Manager</option>
+            <option>Volunteer Coordinator</option>
+          </select>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="display:block;margin-bottom:5px;color:#1e4fa1;font-weight:600;">Experience</label>
+          <textarea placeholder="Years of experience and skills" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:14px;min-height:80px;"></textarea>
+        </div>
+        <button type="submit" style="width:100%;padding:12px;background:#2c6ed5;color:white;border:none;border-radius:6px;font-size:16px;font-weight:600;cursor:pointer;transition:.3s;">
+          ➕ Add Member
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="box">
+      <h3>👥 Current Team</h3>
+      <p>👨‍💼 Rajesh Kumar - Rescue Officer</p>
+      <p>👩‍⚕️ Dr. Priya Singh - Veterinarian</p>
+      <p>👨‍💼 Amit Patel - Shelter Manager</p>
+      <p>👩‍💼 Ananya Sharma - Coordinator</p>
+      <p>👨‍💼 Vikram Singh - Field Officer</p>
+    </div>
+
+    <div class="box">
+      <h3>📋 Member Roles</h3>
+      <div class="stat-item">
+        <span class="stat-label">🔧 Rescue Officers</span>
+        <span class="stat-value">3</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">👨‍⚕️ Veterinarians</span>
+        <span class="stat-value">2</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">🏢 Managers</span>
+        <span class="stat-value">2</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">👥 Coordinators</span>
+        <span class="stat-value">1</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+</div>
+
+<script>
+// Sidebar Menu Toggle
+const menu = document.getElementById("menu");
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("overlay");
+const main = document.querySelector(".main");
+const sidebarLinks = document.querySelectorAll(".sidebar-link");
+
+menu.onclick = () => {
+  sidebar.classList.add("active");
+  overlay.classList.add("active");
+  main.classList.add("shift");
+};
+
+overlay.onclick = () => {
+  sidebar.classList.remove("active");
+  overlay.classList.remove("active");
+  main.classList.remove("shift");
+};
+
+// Sidebar Navigation
+sidebarLinks.forEach(link => {
+  link.onclick = (e) => {
+    e.preventDefault();
+    
+    // Remove active class from all links
+    sidebarLinks.forEach(l => l.classList.remove("active"));
+    // Add active class to clicked link
+    link.classList.add("active");
+    
+    // Hide all sections
+    document.querySelectorAll(".content-section").forEach(section => {
+      section.classList.remove("active");
+    });
+    
+    // Show selected section
+    const sectionId = link.getAttribute("data-section");
+    document.getElementById(sectionId).classList.add("active");
+    
+    // Close sidebar on mobile
+    if (window.innerWidth < 900) {
+      sidebar.classList.remove("active");
+      overlay.classList.remove("active");
+      main.classList.remove("shift");
+    }
+  };
+});
+
+// Rescue Chart
+new Chart(document.getElementById("rescueChart"), {
+  type: "line",
+  data: {
+    labels: ["Mon, Mar 24", "Tue, Mar 25", "Wed, Mar 26", "Thu, Mar 27", "Fri, Mar 28", "Sat, Mar 29", "Sun, Mar 30"],
+    datasets: [{
+      label: "Rescues",
+      data: [6, 8, 5, 9, 12, 10, 11],
+      borderColor: "#2c6ed5",
+      backgroundColor: "rgba(44, 110, 213, 0.1)",
+      borderWidth: 4,
+      tension: 0.4,
+      fill: true,
+      pointRadius: 7,
+      pointHoverRadius: 9,
+      pointBackgroundColor: "#2c6ed5",
+      pointBorderColor: "#fff",
+      pointBorderWidth: 3
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: {
+        ticks: {
+          font: {
+            size: 13,
+            weight: 600
+          }
+        },
+        title: {
+          display: true,
+          text: "Date",
+          font: { size: 16, weight: "bold" }
+        }
+      },
+      y: {
+        beginAtZero: true,
+        max: 15,
+        ticks: {
+          font: {
+            size: 13,
+            weight: 600
+          }
+        },
+        title: {
+          display: true,
+          text: "Number of Rescues",
+          font: { size: 16, weight: "bold" }
+        }
+      }
+    },
+    plugins: {
+      legend: {
+        display: true,
+        labels: {
+          font: { size: 14, weight: 600 },
+          padding: 20
+        }
+      }
+    }
+  }
+});
+
+// Priority Chart
+new Chart(document.getElementById("priorityChart"), {
+  type: "doughnut",
+  data: {
+    labels: ["Urgent", "Medium", "Low"],
+    datasets: [{
+      data: [12, 18, 15],
+      backgroundColor: ["#e74c3c", "#f39c12", "#27ae60"],
+      borderColor: "#fff",
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: "bottom",
+        labels: {
+          padding: 15,
+          font: { size: 14 }
+        }
+      }
+    }
+  }
+});
+
+// Shelter Chart
+new Chart(document.getElementById("shelterChart"), {
+  type: "bar",
+  data: {
+    labels: ["Dogs", "Cats", "Rabbits", "Birds"],
+    datasets: [{
+      label: "Count",
+      data: [18, 12, 5, 3],
+      backgroundColor: ["#3498db", "#e74c3c", "#f39c12", "#2ecc71"],
+      borderRadius: 8,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      y: { beginAtZero: true }
+    },
+    plugins: {
+      legend: { display: false }
+    }
+  }
+});
+
+// Medical Chart
+new Chart(document.getElementById("medicalChart"), {
+  type: "line",
+  data: {
+    labels: ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"],
+    datasets: [{
+      label: "Recovery %",
+      data: [20, 35, 45, 60, 70, 80, 85],
+      borderColor: "#27ae60",
+      backgroundColor: "rgba(39, 174, 96, 0.1)",
+      borderWidth: 3,
+      tension: 0.4,
+      fill: true,
+      pointRadius: 5,
+      pointBackgroundColor: "#27ae60"
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        min: 0,
+        max: 100,
+        title: { display: true, text: "Recovery %" }
+      }
+    },
+    plugins: {
+      legend: { display: true }
+    }
+  }
+});
+
+// Form Submission
+document.getElementById("memberForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  alert("✅ New member added successfully!");
+  this.reset();
+});
+</script>
+
+</body>
+</html>

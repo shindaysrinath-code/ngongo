@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paws Rescue Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Segoe UI",sans-serif;
+}
+
+body{
+  background:linear-gradient(135deg,#1e4fa1,#4b7bec);
+  min-height:100vh;
+  font-size:15px;
+}
+
+/* Sidebar */
+.sidebar{
+  width:260px;
+  background:#1e4fa1;
+  color:white;
+  position:fixed;
+  left:-260px;
+  top:0;
+  height:100%;
+  padding:25px;
+  transition:.3s;
+  z-index:1000;
+}
+
+.sidebar.active{
+  left:0;
+}
+
+.sidebar h2{
+  font-size:22px;
+  margin-bottom:25px;
+}
+
+.sidebar a{
+  display:flex;
+  gap:12px;
+  padding:14px;
+  margin:10px 0;
+  border-radius:10px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+.sidebar a:hover{
+  background:rgba(255,255,255,0.15);
+}
+
+/* Overlay */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.3);
+  opacity:0;
+  visibility:hidden;
+  transition:.3s;
+}
+
+.overlay.active{
+  opacity:1;
+  visibility:visible;
+}
+
+/* Main */
+.main{
+  padding:20px;
+  margin-left:0;
+  transition:margin-left 0.35s ease;
+}
+
+.main.shift{
+  margin-left:260px;
+}
+
+/* Header */
+.header{
+  background:white;
+  padding:16px 20px;
+  border-radius:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.menu{
+  font-size:32px;
+  cursor:pointer;
+}
+
+.title{
+  font-weight:600;
+  color:#1e4fa1;
+  font-size:18px;
+}
+
+/* Cards */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:18px;
+  margin-bottom:20px;
+}
+
+.card{
+  padding:18px;
+  border-radius:12px;
+  color:white;
+}
+
+.card h1{
+  font-size:24px;
+  margin-top:8px;
+}
+
+.blue{background:#2c6ed5;}
+.red{background:#e74c3c;}
+.green{background:#16a085;}
+
+/* Layout */
+.grid{
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:18px;
+}
+
+/* Box */
+.box{
+  background:white;
+  border-radius:12px;
+  padding:18px;
+}
+
+.box h3{
+  font-size:17px;
+  margin-bottom:10px;
+}
+
+.box p{
+  margin:8px 0;
+}
+
+/* Graph */
+.chart-box{
+  height:260px;
+}
+
+.chart-box canvas{
+  height:100% !important;
+}
+
+/* Side */
+.side{
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+
+/* Responsive */
+@media(max-width:900px){
+  .grid{grid-template-columns:1fr;}
+  .main.shift{margin-left:0;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <h2>🐾 PAWS</h2>
+  <a>🏠 Dashboard</a>
+  <a>📄 Rescue Cases</a>
+  <a>🏢 NGOs</a>
+  <a>🐶 Animals</a>
+  <a>➕ Medical Care</a>
+  <a>❤️ Adoptions</a>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- Main -->
+<div class="main">
+
+<!-- Header -->
+<div class="header">
+  <div>
+    <span class="menu" id="menu">☰</span>
+    <span class="title"> PAWS RESCUE | Admin Dashboard</span>
+  </div>
+  <div style="font-size:20px;">🔔 👤</div>
+</div>
+
+<!-- Cards -->
+<div class="cards">
+  <div class="card blue">🐾 Total Rescue Requests <h1>178</h1></div>
+  <div class="card red">🚑 Active Cases <h1>24</h1></div>
+  <div class="card green">🏠 Animals for Adoption <h1>56</h1></div>
+  <div class="card blue">💊 Under Treatment <h1>32</h1></div>
+  <div class="card blue">🏢 Registered NGOs <h1>18</h1></div>
+</div>
+
+<!-- Content -->
+<div class="grid">
+
+  <!-- Left -->
+  <div>
+
+    <div class="box">
+      <h3>Recent Rescue Reports</h3>
+      <p>🐾 Injured cat found <span style="float:right;">Now</span></p>
+      <p>🏷️ Dog injured <span style="float:right;">10 mins</span></p>
+      <p>🏢 NGO assigned <span style="float:right;">20 mins</span></p>
+    </div>
+
+    <div class="box chart-box" style="margin-top:15px;">
+      <h3>Daily Animal Rescues</h3>
+      <canvas id="chart"></canvas>
+    </div>
+
+  </div>
+
+  <!-- Right -->
+  <div class="side">
+
+    <div class="box">
+      <h3>Adoption Requests</h3>
+      <p>🟢 Sarah - Pending Approval</p>
+      <p>🟡 John - Application Received</p>
+      <p>🔵 David - Approved</p>
+    </div>
+
+    <div class="box">
+      <h3>System Notifications</h3>
+      <p>🐾 New injury report</p>
+      <p>🏢 NGO dispatched</p>
+      <p>❤️ Adoption request received</p>
+    </div>
+
+    <div class="box">
+      <h3>Medical Care Status</h3>
+      <p>🔴 8 Under Diagnosis</p>
+      <p>🟡 14 In Treatment</p>
+      <p>🟢 7 Recovered</p>
+    </div>
+
+  </div>
+
+</div>
+
+</div>
+
+<script>
+const menu=document.getElementById("menu");
+const sidebar=document.getElementById("sidebar");
+const overlay=document.getElementById("overlay");
+const main=document.querySelector(".main");
+
+menu.onclick=()=>{
+  sidebar.classList.add("active");
+  overlay.classList.add("active");
+  main.classList.add("shift");
+};
+
+overlay.onclick=()=>{
+  sidebar.classList.remove("active");
+  overlay.classList.remove("active");
+  main.classList.remove("shift");
+};
+
+/* Chart with X-axis dates */
+new Chart(document.getElementById("chart"),{
+  type:"line",
+  data:{
+    labels:["Apr 17","Apr 18","Apr 19","Apr 20","Apr 21","Apr 22","Apr 23"],
+    datasets:[{
+      data:[5,12,9,13,10,20,30],
+      borderWidth:3,
+      tension:0.4,
+      fill:true
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    scales:{
+      x:{
+        title:{
+          display:true,
+          text:"Date",
+          font:{size:14,weight:"bold"}
+        }
+      },
+      y:{
+        title:{
+          display:true,
+          text:"Rescues",
+          font:{size:14,weight:"bold"}
+        }
+      }
+    },
+    plugins:{legend:{display:false}}
+  }
+});
+</script>
+
+</body>
+</html>
